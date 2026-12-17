@@ -15,10 +15,12 @@ capitulation also qualifies on its own: down 4% inside 4 bars while
 trading below its 24-bar mean. Candidates are ranked by a blended
 washout score (60% of the 24-bar fall, 40% of the 8-bar fall).
 
-Engine two, the dip tier, only fills slots the washout core left
-free: a name down at least 2.5% over the trailing 8 bars, deepest
-first. This keeps the bot participating in ordinary pullbacks
-without letting shallow dips pre-empt a true washout.
+Engine two is the capitulation trigger above, and it is deliberately
+the only shortcut: a shallow dip tier (down 2.5% over 8 bars filling
+free slots) was graded on this kit's dev window and cut net PnL by
+more than two thirds, because shallow dips in this universe are
+mostly the first leg of a longer fall, not a pullback that bounces.
+Slots the washout core leaves free stay in cash.
 
 Deployment follows a segment schedule over the scoring window. The
 first 12 bars deploy at half size into at most two names, because
@@ -59,10 +61,6 @@ SHORT = 4               # capitulation horizon
 WASH_LONG = -0.045      # at least -4.5% over 24 bars
 WASH_MID = -0.02        # and at least -2% over the last 8
 CAPITULATION = -0.04    # or -4% inside 4 bars under the 24-bar mean
-
-# Dip-tier fallback filling slots the washout core left free.
-DIP_WINDOW = 8          # hourly bars for the dip window
-DIP = -0.025            # at least -2.5% over 8 bars
 
 # Segment schedule over the 72-bar scoring window.
 EARLY_BARS = 12         # half-size deployment while the tape is young
@@ -175,7 +173,7 @@ def exits(state):
 
 
 def ranked_picks(state, held, slots):
-    """Washout core first, dip tier second, momentum rider last."""
+    """Washout core first (deepest score first), momentum rider last."""
     scored = []
     for symbol in state.symbols:
         if symbol in held or not cooled_down(state, symbol):
@@ -185,19 +183,6 @@ def ranked_picks(state, held, slots):
             scored.append((score, symbol))
     scored.sort(reverse=True)
     picks = [symbol for _score, symbol in scored[:slots]]
-
-    if len(picks) < slots:
-        dips = []
-        for symbol in state.symbols:
-            if symbol in held or symbol in picks:
-                continue
-            if not cooled_down(state, symbol):
-                continue
-            ret = window_return(symbol, DIP_WINDOW)
-            if ret is not None and ret <= DIP:
-                dips.append((ret, symbol))
-        dips.sort()
-        picks += [symbol for _ret, symbol in dips[:slots - len(picks)]]
 
     if not picks and not held:
         long_returns = {}

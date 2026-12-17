@@ -11,8 +11,9 @@ causal pullback signal, deepest first, at most four names at once.
 - Washout core: down at least 4.5% over 24 hourly bars AND at least
   2% over the last 8, or a 4%-in-4-bars capitulation below the
   24-bar mean. Ranked by a blended 60/40 washout score.
-- Dip tier: fills slots the washout core left free with names down
-  at least 2.5% over the trailing 8 bars.
+- No shallow dip tier: graded on the dev window, a -2.5%/8h dip
+  tier filling free slots cut net PnL by over two thirds, so free
+  slots stay in cash.
 - Segment schedule: half size / at most two names for the first 12
   bars, full deployment bars 12-64, no fresh entries after bar 64
   of the 72-bar window.
